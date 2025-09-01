@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - SOMO{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Admin Dashboard</h2>
+    <div class="btn-group">
+        <a href="{% url 'user_management' %}" class="btn btn-outline-primary">User Management</a>
+        <a href="{% url 'feature_analytics' %}" class="btn btn-outline-primary">Feature Analytics</a>
+        <a href="{% url 'system_performance' %}" class="btn btn-outline-primary">System Performance</a>
+        <a href="{% url 'api_usage_analytics' %}" class="btn btn-outline-primary">API Usage</a>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ total_users }}</h5>
+                <p class="card-text">Total Users</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-user-check fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ active_users }}</h5>
+                <p class="card-text">Active Users</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-file-alt fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ text_summaries }}</h5>
+                <p class="card-text">Text Summaries</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-robot fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ ai_humanizations }}</h5>
+                <p class="card-text">AI Humanizations</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-video fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ media_summaries }}</h5>
+                <p class="card-text">Media Summaries</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-question-circle fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ helper_queries }}</h5>
+                <p class="card-text">Helper Queries</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">User Growth</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="userGrowthChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for activity in recent_activities %}
+                    <div class="list-group-item">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ activity.user.profile_picture.url }}" alt="{{ activity.user.username }}" class="rounded-circle me-3" width="40" height="40">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0">{{ activity.user.username }}</h6>
+                                <small class="text-muted">{{ activity.login_time|timesince }} ago</small>
+                            </div>
+                           
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Feature Usage</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Total Usage</th>
+                                <th>Total Duration</th>
+                                <th>Avg. Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for usage in feature_usage %}
+                            <tr>
+                                <td>{{ usage.feature }}</td>
+                                <td>{{ usage.total_usage }}</td>
+                                <td>{{ usage.total_duration|floatformat:2 }} seconds</td>
+                                <td>{{ usage.avg_duration|floatformat:2 }} seconds</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // User Growth Chart
+        const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+        
+        // Parse the JSON data
+        const dates = JSON.parse('{{ chart_data.dates|escapejs }}');
+        const users = JSON.parse('{{ chart_data.users|escapejs }}');
+        const activeUsers = JSON.parse('{{ chart_data.active_users|escapejs }}');
+        
+        const userGrowthChart = new Chart(userGrowthCtx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [
+                    {
+                        label: 'Total Users',
+                        data: users,
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Active Users',
+                        data: activeUsers,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

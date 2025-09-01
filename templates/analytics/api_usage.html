@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}API Usage Analytics - SOMO{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>API Usage Analytics</h2>
+    <div class="btn-group">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-primary">Dashboard</a>
+        <a href="{% url 'user_management' %}" class="btn btn-outline-primary">User Management</a>
+        <a href="{% url 'feature_analytics' %}" class="btn btn-outline-primary">Feature Analytics</a>
+        <a href="{% url 'system_performance' %}" class="btn btn-outline-primary">System Performance</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">API Usage Overview (Last 30 Days)</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Total Usage</th>
+                        <th>Average Duration</th>
+                        <th>Max Duration</th>
+                        <th>Min Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usage in api_usage %}
+                    <tr>
+                        <td>{{ usage.feature }}</td>
+                        <td>{{ usage.total_usage }}</td>
+                        <td>{{ usage.avg_duration|floatformat:2 }}s</td>
+                        <td>{{ usage.max_duration|floatformat:2 }}s</td>
+                        <td>{{ usage.min_duration|floatformat:2 }}s</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Daily API Usage</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="apiUsageChart" height="100"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('apiUsageChart').getContext('2d');
+        
+        const dates = JSON.parse('{{ chart_data.dates|escapejs }}');
+        const usageCounts = JSON.parse('{{ chart_data.usage_counts|escapejs }}');
+        
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'API Calls',
+                    data: usageCounts,
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

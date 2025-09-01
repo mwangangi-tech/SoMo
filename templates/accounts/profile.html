@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Profile - SOMO{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">Profile Information</h5>
+            </div>
+            <div class="card-body text-center">
+                <img src="{{ user.profile_picture.url }}" alt="Profile" onerror="this.src='static/images/somodefault.jpeg'; this.onerror=null;">
+                <h4>{{ user.full_name }}</h4>
+                <p class="text-muted">@{{ user.username }}</p>
+                <p class="text-muted">{{ user.email }}</p>
+                
+                <div class="d-grid gap-2">
+                    <a href="{% url 'toggle_theme' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-moon me-2"></i>Switch to {{ user.theme_preference|title }} Mode
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title">Login Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Last Login:</strong> {{ user.last_login|date:"M d, Y H:i" }}</p>
+                <p><strong>Date Joined:</strong> {{ user.date_joined|date:"M d, Y H:i" }}</p>
+                <p><strong>Status:</strong> 
+                    <span class="badge bg-{% if user.is_online %}success{% else %}secondary{% endif %}">
+                        {% if user.is_online %}Online{% else %}Offline{% endif %}
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">Edit Profile</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.username|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.email|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.full_name|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.profile_picture|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    {{ form.theme_preference|as_crispy_field }}
+                    
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title">Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_activities %}
+                <div class="list-group list-group-flush">
+                    {% for activity in recent_activities %}
+                    <div class="list-group-item">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-sign-in-alt me-3 text-primary"></i>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0">Login Activity</h6>
+                                <p class="mb-0 text-muted">IP: {{ activity.ip_address }}</p>
+                                <small class="text-muted">{{ activity.login_time|timesince }} ago</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No recent activity</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title">Recent Feature Usage</h5>
+            </div>
+            <div class="card-body">
+                {% if feature_usage %}
+                <div class="list-group list-group-flush">
+                    {% for usage in feature_usage %}
+                    <div class="list-group-item">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-{% if usage.feature == 'text_summarizer' %}file-alt{% elif usage.feature == 'ai_humanizer' %}robot{% elif usage.feature == 'media_summarizer' %}video{% elif usage.feature == 'document_editor' %}edit{% elif usage.feature == 'somo_helper' %}question-circle{% else %}circle{% endif %} me-3 text-primary"></i>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0">{{ usage.feature|title }}</h6>
+                                <p class="mb-0 text-muted">Duration: {{ usage.duration }}</p>
+                                <small class="text-muted">{{ usage.start_time|timesince }} ago</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No feature usage recorded</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

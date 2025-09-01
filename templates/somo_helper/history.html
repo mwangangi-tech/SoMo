@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Query History - SOMO{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Query History</h2>
+            <a href="{% url 'somo_helper' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Helper
+            </a>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                {% if queries %}
+                <div class="list-group list-group-flush">
+                    {% for query in queries %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="mb-0">{{ query.query|truncatewords:10 }}</h6>
+                            <small class="text-muted">{{ query.created_at|timesince }} ago</small>
+                        </div>
+                        <p class="mb-0 text-muted">{{ query.response|truncatewords:30 }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-history fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No query history</h4>
+                    <p class="text-muted">Your questions and responses will appear here</p>
+                    <a href="{% url 'somo_helper' %}" class="btn btn-primary">Ask a Question</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

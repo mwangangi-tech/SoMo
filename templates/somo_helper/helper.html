@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}SOMO Helper - SOMO{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>SOMO Helper</h2>
+            <a href="{% url 'helper_history' %}" class="btn btn-outline-primary">
+                <i class="fas fa-history me-2"></i>Query History
+            </a>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-robot fa-2x text-white"></i>
+                    </div>
+                    <h4>How can I help you today?</h4>
+                    <p class="text-muted">Ask me anything about SOMO or request assistance with any feature</p>
+                </div>
+                
+                <form id="helper-form">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="query" class="form-label">Your Question</label>
+                        <textarea class="form-control" id="query" name="query" rows="4" placeholder="Type your question here..." required></textarea>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-paper-plane me-2"></i>Ask SOMO Helper
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="response-container" class="mt-4 d-none">
+                    <div class="summary-result">
+                        <h5 class="mb-3">Response</h5>
+                        <div id="response-content" class="bg-light p-3 rounded"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Common Questions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card card-hover h-100">
+                            <div class="card-body">
+                                <h6>How do I summarize a long article?</h6>
+                                <p class="text-muted small">Use the Text Summarizer tool to extract key points from any text.</p>
+                                <button class="btn btn-sm btn-outline-primary mt-2" onclick="document.getElementById('query').value = 'How do I summarize a long article?'">Use This</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card card-hover h-100">
+                            <div class="card-body">
+                                <h6>How can I humanize AI-generated content?</h6>
+                                <p class="text-muted small">The AI Humanizer tool makes AI content sound more natural.</p>
+                                <button class="btn btn-sm btn-outline-primary mt-2" onclick="document.getElementById('query').value = 'How can I humanize AI-generated content?'">Use This</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card card-hover h-100">
+                            <div class="card-body">
+                                <h6>How do I extract content from a YouTube video?</h6>
+                                <p class="text-muted small">Use the Media Summarizer with a YouTube URL to get video insights.</p>
+                                <button class="btn btn-sm btn-outline-primary mt-2" onclick="document.getElementById('query').value = 'How do I extract content from a YouTube video?'">Use This</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card card-hover h-100">
+                            <div class="card-body">
+                                <h6>How can I collaborate with my team?</h6>
+                                <p class="text-muted small">Create chat rooms to communicate and share ideas in real-time.</p>
+                                <button class="btn btn-sm btn-outline-primary mt-2" onclick="document.getElementById('query').value = 'How can I collaborate with my team?'">Use This</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('helper-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        // Show loading state
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+        submitBtn.disabled = true;
+        
+        fetch('{% url "somo_helper" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('response-content').innerHTML = data.response;
+                document.getElementById('response-container').classList.remove('d-none');
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+        })
+        .finally(() => {
+            // Restore button state
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+</script>
+{% endblock %}

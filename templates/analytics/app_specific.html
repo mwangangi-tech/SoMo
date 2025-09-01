@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}App Specific Analytics - SOMO{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>App Specific Analytics</h2>
+    <div class="btn-group">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-primary">Dashboard</a>
+        <a href="{% url 'user_management' %}" class="btn btn-outline-primary">User Management</a>
+        <a href="{% url 'feature_analytics' %}" class="btn btn-outline-primary">Feature Analytics</a>
+        <a href="{% url 'system_performance' %}" class="btn btn-outline-primary">System Performance</a>
+        <a href="{% url 'api_usage_analytics' %}" class="btn btn-outline-primary">API Usage</a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-file-alt fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ text_summaries }}</h5>
+                <p class="card-text">Text Summaries</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-robot fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ ai_humanizations }}</h5>
+                <p class="card-text">AI Humanizations</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-video fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ media_summaries }}</h5>
+                <p class="card-text">Media Summaries</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-file-word fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ documents }}</h5>
+                <p class="card-text">Documents</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-question-circle fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ helper_queries }}</h5>
+                <p class="card-text">Helper Queries</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Daily Usage (Last 30 Days)</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="dailyUsageChart" height="100"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // This would require additional data processing for the chart
+        // For now, we'll leave it as a placeholder
+        console.log('App specific analytics chart would be implemented here.');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Feature Analytics - SOMO{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Feature Analytics</h2>
+    <div class="btn-group">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-primary">Dashboard</a>
+        <a href="{% url 'user_management' %}" class="btn btn-outline-primary">User Management</a>
+        <a href="{% url 'system_performance' %}" class="btn btn-outline-primary">System Performance</a>
+        <a href="{% url 'api_usage_analytics' %}" class="btn btn-outline-primary">API Usage</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Feature Usage Overview</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Total Usage</th>
+                        <th>Total Duration</th>
+                        <th>Avg. Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usage in feature_usage %}
+                    <tr>
+                        <td>{{ usage.feature }}</td>
+                        <td>{{ usage.total_usage }}</td>
+                        <td>{{ usage.total_duration|floatformat:2 }}s</td>
+                        <td>{{ usage.avg_duration|floatformat:2 }}s</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Feature Usage Over Time (Last 7 Days)</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="featureUsageChart" height="100"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('featureUsageChart').getContext('2d');
+        
+        const dates = JSON.parse('{{ chart_data.dates|escapejs }}');
+        const features = JSON.parse('{{ chart_data.features|escapejs }}');
+        const usageData = JSON.parse('{{ chart_data.usage_data|escapejs }}');
+        
+        const colors = [
+            'rgba(255, 99, 132, 0.5)',
+            'rgba(54, 162, 235, 0.5)',
+            'rgba(255, 206, 86, 0.5)',
+            'rgba(75, 192, 192, 0.5)',
+            'rgba(153, 102, 255, 0.5)',
+            'rgba(255, 159, 64, 0.5)'
+        ];
+        
+        const datasets = [];
+        features.forEach((feature, index) => {
+            datasets.push({
+                label: feature,
+                data: usageData[feature],
+                backgroundColor: colors[index % colors.length],
+                borderColor: colors[index % colors.length].replace('0.5', '1'),
+                borderWidth: 1
+            });
+        });
+        
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: dates,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        stacked: true
+                    },
+                    x: {
+                        stacked: true
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

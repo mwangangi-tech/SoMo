@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SOMO{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Dashboard</h2>
+    <span class="badge bg-primary">Welcome, {{ user.username }}</span>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-file-alt fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ text_summaries_count }}</h5>
+                <p class="card-text">Text Summaries</p>
+                <a href="{% url 'text_summarizer' %}" class="btn btn-sm btn-outline-primary">Create New</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-video fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ media_summaries_count }}</h5>
+                <p class="card-text">Media Summaries</p>
+                <a href="{% url 'media_summarizer' %}" class="btn btn-sm btn-outline-primary">Create New</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-edit fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ documents_count }}</h5>
+                <p class="card-text">Documents</p>
+                <a href="{% url 'document_list' %}" class="btn btn-sm btn-outline-primary">Create New</a>
+            </div>
+        </div>
+    </div>
+
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for activity in recent_activities %}
+                    <div class="list-group-item">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-{{ activity.icon }} text-primary me-3"></i>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0">{{ activity.title }}</h6>
+                                <small class="text-muted">{{ activity.timestamp|timesince }} ago</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No recent activity</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'text_summarizer' %}" class="btn btn-outline-primary text-start">
+                        <i class="fas fa-file-alt me-2"></i> Summarize Text
+                    </a>
+                    <a href="{% url 'ai_humanizer' %}" class="btn btn-outline-primary text-start">
+                        <i class="fas fa-robot me-2"></i> Humanize AI Content
+                    </a>
+                    <a href="{% url 'media_summarizer' %}" class="btn btn-outline-primary text-start">
+                        <i class="fas fa-video me-2"></i> Extract Media Content
+                    </a>
+                    <a href="{% url 'document_editor' %}" class="btn btn-outline-primary text-start">
+                        <i class="fas fa-edit me-2"></i> Create Document
+                    </a>
+                    <a href="{% url 'somo_helper' %}" class="btn btn-outline-primary text-start">
+                        <i class="fas fa-question-circle me-2"></i> Ask SOMO Helper
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Update activity icons based on type
+    document.addEventListener('DOMContentLoaded', function() {
+        const activities = document.querySelectorAll('.list-group-item');
+        activities.forEach(activity => {
+            const title = activity.querySelector('h6').textContent.toLowerCase();
+            let icon = 'check-circle';
+            
+            if (title.includes('summary')) icon = 'file-alt';
+            else if (title.includes('humaniz')) icon = 'robot';
+            else if (title.includes('media')) icon = 'video';
+            else if (title.includes('document')) icon = 'edit';
+            else if (title.includes('chat')) icon = 'comments';
+            
+            activity.querySelector('i').className = `fas fa-${icon} text-primary me-3`;
+        });
+    });
+</script>
+{% endblock %}

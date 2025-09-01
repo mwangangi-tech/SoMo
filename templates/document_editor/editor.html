@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if document %}Edit{% else %}Create{% endif %} Document - SOMO{% endblock %}
+
+{% block extra_css %}
+<style>
+    .document-editor {
+        min-height: 500px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 16px;
+        background-color: var(--input-bg);
+        color: var(--text-primary);
+        line-height: 1.6;
+        overflow-y: auto;
+    }
+    
+    .document-editor:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+    }
+    
+    .toolbar {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 8px;
+        margin-bottom: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    
+    .toolbar-group {
+        display: flex;
+        gap: 2px;
+        padding: 4px;
+        border-right: 1px solid var(--border-color);
+    }
+    
+    .toolbar-group:last-child {
+        border-right: none;
+    }
+    
+    .toolbar-btn {
+        background: none;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        padding: 6px 8px;
+        cursor: pointer;
+        color: var(--text-primary);
+    }
+    
+    .toolbar-btn:hover {
+        background-color: var(--hover-bg);
+        border-color: var(--border-color);
+    }
+    
+    .toolbar-btn.active {
+        background-color: var(--primary);
+        color: white;
+    }
+    
+    .toolbar-select {
+        background-color: var(--input-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 4px;
+        color: var(--text-primary);
+    }
+    
+    /* Document editor content styles */
+    .document-editor h1 {
+        font-size: 2em;
+        margin: 0.67em 0;
+        font-weight: bold;
+    }
+    
+    .document-editor h2 {
+        font-size: 1.5em;
+        margin: 0.83em 0;
+        font-weight: bold;
+    }
+    
+    .document-editor h3 {
+        font-size: 1.17em;
+        margin: 1em 0;
+        font-weight: bold;
+    }
+    
+    .document-editor ul, .document-editor ol {
+        padding-left: 2em;
+        margin: 1em 0;
+    }
+    
+    .document-editor blockquote {
+        border-left: 4px solid var(--primary);
+        padding-left: 1em;
+        margin: 1em 0;
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>{% if document %}Edit{% else %}Create{% endif %} Document</h2>
+            <a href="{% url 'document_list' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Documents
+            </a>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="post" id="document-form">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <label for="title" class="form-label">Document Title</label>
+                            <input type="text" class="form-control" id="title" name="title" value="{% if document %}{{ document.title }}{% endif %}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="format" class="form-label">Export Format</label>
+                            <select class="form-select" id="format" name="format">
+                                <option value="pdf" {% if document and document.format == 'pdf' %}selected{% endif %}>PDF</option>
+                                <option value="docx" {% if document and document.format == 'docx' %}selected{% endif %}>Microsoft Word</option>
+                                <option value="txt" {% if document and document.format == 'txt' %}selected{% endif %}>Plain Text</option>
+                                <option value="html" {% if document and document.format == 'html' %}selected{% endif %}>HTML</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="toolbar mb-3">
+                        <div class="toolbar-group">
+                            <select class="toolbar-select" id="formatBlock">
+                                <option value="p">Paragraph</option>
+                                <option value="h1">Heading 1</option>
+                                <option value="h2">Heading 2</option>
+                                <option value="h3">Heading 3</option>
+                                <option value="blockquote">Quote</option>
+                                <option value="pre">Code</option>
+                            </select>
+                        </div>
+                        
+                        <div class="toolbar-group">
+                            <select class="toolbar-select" id="fontName">
+                                <option value="Arial">Arial</option>
+                                <option value="Helvetica">Helvetica</option>
+                                <option value="Times New Roman">Times New Roman</option>
+                                <option value="Courier New">Courier New</option>
+                                <option value="Georgia">Georgia</option>
+                            </select>
+                        </div>
+                        
+                        <div class="toolbar-group">
+                            <select class="toolbar-select" id="fontSize">
+                                <option value="1">Small</option>
+                                <option value="3" selected>Normal</option>
+                                <option value="5">Large</option>
+                                <option value="7">Huge</option>
+                            </select>
+                        </div>
+                        
+                        <div class="toolbar-group">
+                            <button type="button" class="toolbar-btn" onclick="formatText('bold')" title="Bold"><i class="fas fa-bold"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('italic')" title="Italic"><i class="fas fa-italic"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('underline')" title="Underline"><i class="fas fa-underline"></i></button>
+                        </div>
+                        
+                        <div class="toolbar-group">
+                            <button type="button" class="toolbar-btn" onclick="formatText('justifyLeft')" title="Align Left"><i class="fas fa-align-left"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('justifyCenter')" title="Align Center"><i class="fas fa-align-center"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('justifyRight')" title="Align Right"><i class="fas fa-align-right"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('justifyFull')" title="Justify"><i class="fas fa-align-justify"></i></button>
+                        </div>
+                        
+                        <div class="toolbar-group">
+                            <button type="button" class="toolbar-btn" onclick="formatText('insertUnorderedList')" title="Bullet List"><i class="fas fa-list-ul"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('insertOrderedList')" title="Numbered List"><i class="fas fa-list-ol"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('outdent')" title="Decrease Indent"><i class="fas fa-outdent"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('indent')" title="Increase Indent"><i class="fas fa-indent"></i></button>
+                        </div>
+                        
+                        <div class="toolbar-group">
+                            <button type="button" class="toolbar-btn" onclick="formatText('createLink')" title="Insert Link"><i class="fas fa-link"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('unlink')" title="Remove Link"><i class="fas fa-unlink"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="insertImage()" title="Insert Image"><i class="fas fa-image"></i></button>
+                        </div>
+                        
+                        <div class="toolbar-group">
+                            <button type="button" class="toolbar-btn" onclick="formatText('undo')" title="Undo"><i class="fas fa-undo"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('redo')" title="Redo"><i class="fas fa-redo"></i></button>
+                            <button type="button" class="toolbar-btn" onclick="formatText('removeFormat')" title="Clear Formatting"><i class="fas fa-eraser"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="content" class="form-label">Document Content</label>
+                        <div class="document-editor" id="editor" contenteditable="true">
+                            {% if document %}{{ document.content|safe }}{% endif %}
+                        </div>
+                        <textarea class="form-control d-none" id="content" name="content" rows="10" required>{% if document %}{{ document.content }}{% endif %}</textarea>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" name="save" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Save Document
+                        </button>
+                        <button type="submit" name="export" class="btn btn-success">
+                            <i class="fas fa-download me-2"></i>Save & Export
+                        </button>
+                        <a href="{% url 'document_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Sync contenteditable div with textarea
+        const editor = document.getElementById('editor');
+        const contentInput = document.getElementById('content');
+        
+        editor.addEventListener('input', function() {
+            contentInput.value = this.innerHTML;
+        });
+        
+        // Form submission handler
+        document.getElementById('document-form').addEventListener('submit', function() {
+            contentInput.value = editor.innerHTML;
+        });
+        
+        // Format block change
+        document.getElementById('formatBlock').addEventListener('change', function() {
+            formatText('formatBlock', this.value);
+        });
+        
+        // Font name change
+        document.getElementById('fontName').addEventListener('change', function() {
+            formatText('fontName', this.value);
+        });
+        
+        // Font size change
+        document.getElementById('fontSize').addEventListener('change', function() {
+            formatText('fontSize', this.value);
+        });
+        
+        // Set focus to editor
+        editor.focus();
+    });
+    
+    function formatText(command, value = null) {
+        document.execCommand(command, false, value);
+        document.getElementById('editor').focus();
+    }
+    
+    function insertImage() {
+        const url = prompt('Enter image URL:');
+        if (url) {
+            formatText('insertImage', url);
+        }
+    }
+    
+    // Handle keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey || e.metaKey) {
+            switch(e.key) {
+                case 'b':
+                    e.preventDefault();
+                    formatText('bold');
+                    break;
+                case 'i':
+                    e.preventDefault();
+                    formatText('italic');
+                    break;
+                case 'u':
+                    e.preventDefault();
+                    formatText('underline');
+                    break;
+                case 'z':
+                    if (e.shiftKey) {
+                        e.preventDefault();
+                        formatText('redo');
+                    } else {
+                        e.preventDefault();
+                        formatText('undo');
+                    }
+                    break;
+                case 'y':
+                    e.preventDefault();
+                    formatText('redo');
+                    break;
+            }
+        }
+    });
+</script>
+{% endblock %}

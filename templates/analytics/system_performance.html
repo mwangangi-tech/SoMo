@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}System Performance - SOMO{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>System Performance</h2>
+    <div class="btn-group">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-primary">Dashboard</a>
+        <a href="{% url 'user_management' %}" class="btn btn-outline-primary">User Management</a>
+        <a href="{% url 'feature_analytics' %}" class="btn btn-outline-primary">Feature Analytics</a>
+        <a href="{% url 'api_usage_analytics' %}" class="btn btn-outline-primary">API Usage</a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-microchip fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ cpu_usage }}%</h5>
+                <p class="card-text">CPU Usage</p>
+                <div class="progress">
+                    <div class="progress-bar {% if cpu_usage > 80 %}bg-danger{% elif cpu_usage > 60 %}bg-warning{% else %}bg-success{% endif %}" 
+                         role="progressbar" style="width: {{ cpu_usage }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-memory fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ memory_usage }}%</h5>
+                <p class="card-text">Memory Usage</p>
+                <div class="progress">
+                    <div class="progress-bar {% if memory_usage > 80 %}bg-danger{% elif memory_usage > 60 %}bg-warning{% else %}bg-success{% endif %}" 
+                         role="progressbar" style="width: {{ memory_usage }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-hdd fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ disk_usage }}%</h5>
+                <p class="card-text">Disk Usage</p>
+                <div class="progress">
+                    <div class="progress-bar {% if disk_usage > 80 %}bg-danger{% elif disk_usage > 60 %}bg-warning{% else %}bg-success{% endif %}" 
+                         role="progressbar" style="width: {{ disk_usage }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Database Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Database Size:</span>
+                    <strong>{{ db_size_mb }} MB</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Performance Metrics (Last 24h)</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Active Users:</span>
+                    <strong>{{ active_users_24h }}</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Feature Usage:</span>
+                    <strong>{{ feature_usage_24h }}</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>Avg. Response Time:</span>
+                    <strong>{{ avg_response_time|floatformat:2 }} seconds</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">System Health</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-server fa-3x {% if cpu_usage < 80 %}text-success{% else %}text-danger{% endif %}"></i>
+                </div>
+                <h6>CPU Status</h6>
+                <span class="badge bg-{% if cpu_usage < 60 %}success{% elif cpu_usage < 80 %}warning{% else %}danger{% endif %}">
+                    {% if cpu_usage < 60 %}Healthy{% elif cpu_usage < 80 %}Warning{% else %}Critical{% endif %}
+                </span>
+            </div>
+            
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-memory fa-3x {% if memory_usage < 80 %}text-success{% else %}text-danger{% endif %}"></i>
+                </div>
+                <h6>Memory Status</h6>
+                <span class="badge bg-{% if memory_usage < 60 %}success{% elif memory_usage < 80 %}warning{% else %}danger{% endif %}">
+                    {% if memory_usage < 60 %}Healthy{% elif memory_usage < 80 %}Warning{% else %}Critical{% endif %}
+                </span>
+            </div>
+            
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-hdd fa-3x {% if disk_usage < 80 %}text-success{% else %}text-danger{% endif %}"></i>
+                </div>
+                <h6>Disk Status</h6>
+                <span class="badge bg-{% if disk_usage < 60 %}success{% elif disk_usage < 80 %}warning{% else %}danger{% endif %}">
+                    {% if disk_usage < 60 %}Healthy{% elif disk_usage < 80 %}Warning{% else %}Critical{% endif %}
+                </span>
+            </div>
+            
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-database fa-3x text-success"></i>
+                </div>
+                <h6>Database Status</h6>
+                <span class="badge bg-success">Healthy</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
